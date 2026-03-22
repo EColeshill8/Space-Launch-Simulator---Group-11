@@ -132,29 +132,6 @@ class DONKIAnalyzer:
                 })
         return sorted(best_windows, key=lambda x: x['avg_risk'])[0:5]
 
-    def save_analysis(self, df: pd.DataFrame, filename: str = None, base_dir: str = None):
-    
-        if filename is None:
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            filename = f'space_weather_analysis_{timestamp}.csv'
-    
-    # Use custom directory if provided
-        if base_dir:
-            os.makedirs(base_dir, exist_ok=True)  # Creates folder if missing
-            full_path = os.path.join(base_dir, os.path.basename(filename))
-        else:
-            full_path = filename
-    
-        try:
-            df.to_csv(full_path, index=False)
-            print(f"SAVED: {os.path.abspath(full_path)}")
-            print(f"Folder: {os.path.dirname(full_path)}")
-            return True
-        except Exception as e:
-            print(f"Failed to save: {e}")
-            print("\nDATA PREVIEW:")
-            print(df[['time', 'risk_score', 'risk_level', 'event_flags']].round(3).to_csv(index=False))
-            return False
 
 # === RUN === #
 analyzer = DONKIAnalyzer()
@@ -163,12 +140,3 @@ analysis_end = "2024-03-05"
 
 print("Analyzing space weather for ISS refueling mission...")
 df = analyzer.analyze_launch_window(analysis_start, analysis_end)
-
-print("\nSAVING ANALYSIS...")
-base_folder = r"C:\Users\dghes\GitHub_Projects\project\spaceWeatherAPI"
-success = analyzer.save_analysis(df, base_dir=base_folder)
-    
-if success:
-    print("\nAnalysis complete and saved successfully!")
-else:
-    print("\nCould not save file - data shown above for manual copy")
