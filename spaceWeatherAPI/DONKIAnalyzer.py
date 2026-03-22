@@ -2,6 +2,7 @@ import os
 import requests
 import pandas as pd
 from typing import Dict, List
+from datetime import datetime
 
 class DONKIAnalyzer:
     def __init__(self, api_key: str = "227w5HNht14UabTv1uPIPel9cvSfZ6mUMGYak8UH"):
@@ -11,7 +12,7 @@ class DONKIAnalyzer:
     def get_space_weather_events(self, start_date: str, end_date: str, event_types: List[str] = None) -> Dict:
         events = {}
         priority_events = {
-            'FLR': 'Flares (X-class most dangerous)',
+            'FLR': 'Flares',
             'CME': 'Coronal Mass Ejections',
             'SEP': 'Solar Energetic Particles',
             'GST': 'Geomagnetic Storms'
@@ -47,7 +48,7 @@ class DONKIAnalyzer:
     def analyze_launch_window(self, analysis_start: str, analysis_end: str) -> pd.DataFrame:
         events = self.get_space_weather_events(analysis_start, analysis_end)
     
-        timeline = pd.date_range(start=analysis_start, end=analysis_end, freq='6h', tz='UTC')
+        timeline = pd.date_range(start=analysis_start, end=analysis_end, freq='1D', tz='UTC')
         df = pd.DataFrame({'time': timeline})
         df['risk_score'] = 0
         df['event_flags'] = ''
@@ -63,8 +64,8 @@ class DONKIAnalyzer:
                 flare_class = (flare.get('class') or flare.get('flareClass', 'A'))[0].upper()
                 weight = {'X':10, 'M':7, 'C':4, 'B':2, 'A':1}.get(flare_class, 1)
                 
-                mask = (df['time'] >= flare_time - pd.Timedelta(hours=12)) & \
-                       (df['time'] <= flare_time + pd.Timedelta(hours=12))
+                mask = (df['time'] >= flare_time - pd.Timedelta(days=0.5)) & \
+                       (df['time'] <= flare_time + pd.Timedelta(days=0.5))
                 df.loc[mask, 'risk_score'] += weight
                 df.loc[mask, 'event_flags'] += f"FLR-{flare_class};"
     
@@ -76,8 +77,8 @@ class DONKIAnalyzer:
                 if cme_time is None or cme['eventTime'] == 'NOT OBSERVED':
                     continue
                     
-                mask = (df['time'] >= cme_time - pd.Timedelta(hours=24)) & \
-                       (df['time'] <= cme_time + pd.Timedelta(hours=24))
+                mask = (df['time'] >= cme_time - pd.Timedelta(days=1)) & \
+                       (df['time'] <= cme_time + pd.Timedelta(days=1))
                 df.loc[mask, 'risk_score'] += 5
                 df.loc[mask, 'event_flags'] += "CME;"
     
@@ -88,8 +89,8 @@ class DONKIAnalyzer:
                 gst = events['GST'][0]
                 gst_time = self.safe_parse_datetime(gst.get('startTime'))
                 if gst_time is not None:
-                    mask = (df['time'] >= gst_time - pd.Timedelta(hours=36)) & \
-                           (df['time'] <= gst_time + pd.Timedelta(hours=36))
+                    mask = (df['time'] >= gst_time - pd.Timedelta(days=1.5)) & \
+                           (df['time'] <= gst_time + pd.Timedelta(days=1.5))
                     df.loc[mask, 'risk_score'] += 8
                     df.loc[mask, 'event_flags'] += "GST;"
             except Exception as e:
@@ -103,12 +104,15 @@ class DONKIAnalyzer:
                                 labels=['GOOD', 'MAYBE', 'BAD'])
     
         print(f"\nAnalysis complete!")
-        risky = df[df['risk_score'] > 0][['time', 'risk_score', 'risk_level', 'event_flags']]
-        if len(risky) > 0:
-            print("RISKY PERIODS:")
-            print(risky.round(3).to_string(index=False))
+        no_go_periods = df[df['risk_level'].isin(['MAYBE','BAD'])][['time', 'risk_score', 'risk_level', 'event_flags']]
+        if len(no_go_periods) > 0:
+            print("NO-GO LAUNCH DAYS:")
+            display_df = no_go_periods.copy()
+            numeric_cols = display_df.select_dtypes(include=['float64', 'int64']).columns
+            display_df[numeric_cols] = display_df[numeric_cols].round(3)
+            print(display_df.to_string(index=False))
         else:
-            print("NO MAJOR RISKY PERIODS!")
+            print("NO NO-GO DAYS FOUND!")
             
         return df
 
@@ -126,10 +130,9 @@ class DONKIAnalyzer:
                     'max_risk': window['risk_score'].max(),
                     'risk_level': str(window['risk_level'].iloc[0])
                 })
-        return sorted(best_windows, key=lambda x: x['avg_risk'])[:5]
+        return sorted(best_windows, key=lambda x: x['avg_risk'])[0:5]
 
     def save_analysis(self, df: pd.DataFrame, filename: str = None, base_dir: str = None):
-        from datetime import datetime
     
         if filename is None:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -160,16 +163,6 @@ analysis_end = "2024-03-05"
 
 print("Analyzing space weather for ISS refueling mission...")
 df = analyzer.analyze_launch_window(analysis_start, analysis_end)
-
-print("\nBEST 24h LAUNCH WINDOWS (Risk < 15%):")
-best_windows = analyzer.find_best_launch_windows(df, window_hours=24, max_risk=0.15)
-if best_windows:
-    print("="*70)
-    for i, w in enumerate(best_windows, 1):
-        print(f"{i:2d}. {w['start']:%Y-%m-%d %H:%M} → {w['end']:%Y-%m-%d %H:%M}")
-        print(f"    Risk: {w['avg_risk']:.1%} avg / {w['max_risk']:.1%} max | {w['risk_level']}")
-else:
-    print("No suitable windows found!")
 
 print("\nSAVING ANALYSIS...")
 base_folder = r"C:\Users\dghes\GitHub_Projects\project\spaceWeatherAPI"
