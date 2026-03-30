@@ -21,37 +21,38 @@ MAX_CLOUD = 90
 
 BAD_CONDITIONS = ["rain", "storm", "thunder", "snow"]
 
-today = date.today()
-end_date = today + timedelta(days=59)
+def get_weather_go_days():
+    today = date.today()
+    end_date = today + timedelta(days=59)
 
-url = f"https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/{LAT},{LON}/{today}/{end_date}?key={API_KEY}&unitGroup=metric&include=days&contentType=json"
+    url = f"https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/{LAT},{LON}/{today}/{end_date}?key={API_KEY}&unitGroup=metric&include=days&contentType=json"
 
-with urllib.request.urlopen(url) as response:
-    data = json.load(response)
+    with urllib.request.urlopen(url) as response:
+        data = json.load(response)
 
-weather_results = {}
-go_days = {}
+    weather_results = {}
+    go_days = {}
 
-for day in data["days"]:
-    date_str = day["datetime"]
-    wind = day["windspeed"]
-    gust = day["windgust"]
-    precip = day["precip"]
-    visibility = day["visibility"]
-    cloud = day["cloudcover"]
-    condition = day["conditions"].lower()
+    for day in data["days"]:
+        date_str = day["datetime"]
+        wind = day["windspeed"]
+        gust = day["windgust"]
+        precip = day["precip"]
+        visibility = day["visibility"]
+        cloud = day["cloudcover"]
+        condition = day["conditions"].lower()
 
-    if (
-        wind > MAX_WIND or
-        gust > MAX_GUST or
-        precip > MAX_PRECIP or
-        visibility < MIN_VIS or
-        cloud > MAX_CLOUD or
-        any(bad in condition for bad in BAD_CONDITIONS)
-    ):
-        weather_results[date_str] = "NO-GO"
-    else:
-        weather_results[date_str] = "GO"
-        go_days[date_str] = "GO"
+        if (
+            wind > MAX_WIND or
+            gust > MAX_GUST or
+            precip > MAX_PRECIP or
+            visibility < MIN_VIS or
+            cloud > MAX_CLOUD or
+            any(bad in condition for bad in BAD_CONDITIONS)
+        ):
+            weather_results[date_str] = "NO-GO"
+        else:
+            weather_results[date_str] = "GO"
+            go_days[date_str] = "GO"
 
-print(go_days)
+    return go_days
