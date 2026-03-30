@@ -38,7 +38,7 @@ def fetch_kp_forecast():
     raw = response.json()
 
     headers = raw[0]
-    rows = raw[1:0]
+    rows = raw[1:]
 
     daily_kp = defaultdict(list)
     for row in rows:
