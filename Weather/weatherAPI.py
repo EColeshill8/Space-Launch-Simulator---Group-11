@@ -4,54 +4,55 @@ import urllib.request
 import json
 from datetime import date, timedelta
 
-load_dotenv()
-API_KEY = os.getenv("VC_API_KEY")
+def get_launch_days():
+    load_dotenv()
+    API_KEY = os.getenv("VC_API_KEY")
 
-if not API_KEY:
-    raise ValueError("VC_API_KEY was not loaded from .env")
+    if not API_KEY:
+        raise ValueError("VC_API_KEY was not loaded from .env")
 
-LAT = 28.3922
-LON = -80.6077
+    LAT = 28.3922
+    LON = -80.6077
 
-MAX_WIND = 30
-MAX_GUST = 40
-MAX_PRECIP = 0.5
-MIN_VIS = 5
-MAX_CLOUD = 90
+    MAX_WIND = 30
+    MAX_GUST = 40
+    MAX_PRECIP = 0.5
+    MIN_VIS = 5
+    MAX_CLOUD = 90
 
-BAD_CONDITIONS = ["rain", "storm", "thunder", "snow"]
+    BAD_CONDITIONS = ["rain", "storm", "thunder", "snow"]
 
-today = date.today()
-end_date = today + timedelta(days=59)
+    today = date.today()
+    end_date = today + timedelta(days=59)
 
-url = f"https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/{LAT},{LON}/{today}/{end_date}?key={API_KEY}&unitGroup=metric&include=days&contentType=json"
+    url = f"https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/{LAT},{LON}/{today}/{end_date}?key={API_KEY}&unitGroup=metric&include=days&contentType=json"
 
-with urllib.request.urlopen(url) as response:
-    data = json.load(response)
+    with urllib.request.urlopen(url) as response:
+        data = json.load(response)
 
-weather_results = {}
-go_days = {}
+    weather_results = {}
+    go_days = {}
 
-for day in data["days"]:
-    date_str = day["datetime"]
-    wind = day["windspeed"]
-    gust = day["windgust"]
-    precip = day["precip"]
-    visibility = day["visibility"]
-    cloud = day["cloudcover"]
-    condition = day["conditions"].lower()
+    for day in data["days"]:
+        date_str = day["datetime"]
+        wind = day["windspeed"]
+        gust = day["windgust"]
+        precip = day["precip"]
+        visibility = day["visibility"]
+        cloud = day["cloudcover"]
+        condition = day["conditions"].lower()
 
-    if (
-        wind > MAX_WIND or
-        gust > MAX_GUST or
-        precip > MAX_PRECIP or
-        visibility < MIN_VIS or
-        cloud > MAX_CLOUD or
-        any(bad in condition for bad in BAD_CONDITIONS)
-    ):
-        weather_results[date_str] = "NO-GO"
-    else:
-        weather_results[date_str] = "GO"
-        go_days[date_str] = "GO"
+        if (
+            wind > MAX_WIND or
+            gust > MAX_GUST or
+            precip > MAX_PRECIP or
+            visibility < MIN_VIS or
+            cloud > MAX_CLOUD or
+            any(bad in condition for bad in BAD_CONDITIONS)
+        ):
+            weather_results[date_str] = "NO-GO"
+        else:
+            weather_results[date_str] = "GO"
+            go_days[date_str] = "GO"
 
-print(go_days)
+    return weather_results, go_days
