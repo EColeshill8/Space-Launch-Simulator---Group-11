@@ -55,4 +55,4 @@ def get_weather_go_days():
             weather_results[date_str] = "GO"
             go_days[date_str] = "GO"
 
-    return weather_results, go_days
+    return weather_results

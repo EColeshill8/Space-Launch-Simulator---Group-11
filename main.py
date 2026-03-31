@@ -13,8 +13,11 @@ LAUNCH_OFFSET_MINUTES = 10
 def is_space_weather_go(date_str, weather_results):
     for day in weather_results:
         if day["date"] == date_str:
-            return day["status"] == "GO"
-    return False
+            if day["status"] == "NO-GO":
+                return False
+            else:
+                return True   # GO or UNKNOWN = allow
+    return True  # No data = allow
 
 
 # Pad availability check function
@@ -40,7 +43,7 @@ def calculate_launch_windows(api_key):
 
     print("Fetching ISS passes...")
     iss_api = ISSPassAPI(api_key)
-    passes = iss_api.get_candidate_passes(days=10)
+    passes = iss_api.get_candidate_passes()
 
     valid_launches = []
 
@@ -56,8 +59,9 @@ def calculate_launch_windows(api_key):
             continue
 
         # Consider Earth weather
-        if earth_weather.get(date_str) != "GO":
-            continue
+        if date_str in earth_weather:
+            if earth_weather[date_str] == "NO-GO":
+                continue
 
         # Consider pad availability
         if not is_pad_available(launch_time, blocked_windows):
