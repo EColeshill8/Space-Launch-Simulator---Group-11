@@ -4,7 +4,7 @@ import urllib.request
 import json
 from datetime import date, timedelta
 
-def get_launch_days():
+def get_weather_go_days():
     load_dotenv()
     API_KEY = os.getenv("VC_API_KEY")
 
@@ -55,4 +55,4 @@ def get_launch_days():
             weather_results[date_str] = "GO"
             go_days[date_str] = "GO"
 
-    return weather_results, go_days
+    return weather_results

@@ -8,7 +8,7 @@ import requests
 from datetime import datetime, timezone, timedelta
 
 PAD_NAME = "Space Launch Complex 40"
-PAD_BUFFER_DAYS = 7
+PAD_BUFFER_DAYS = 2
 
 # Return date block the pad is busy!
 def get_pad_block_windows(days_ahead=60):
