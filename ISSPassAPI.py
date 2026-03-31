@@ -16,19 +16,15 @@ class ISSPassAPI:
 
     def get_candidate_passes(
         self,
-        days: int = 10,
-        min_visibility: int = 20, # Minimum visibility duration in seconds
-        min_elevation: float = 50.0, # Minimum elevation in degrees above horizon
+        days: int = 60,
+        min_elevation: float = 30,
         lat: float = CAPE_LAT,
         lon: float = CAPE_LON,
         alt: float = CAPE_ALT,
     ):
-        
-        # Return all ISS passes above the acceptable elevation threshold.
-        
         url = (
-            f"{self.base_url}/visualpasses/"
-            f"{ISS_NORAD_ID}/{lat}/{lon}/{alt}/{days}/{min_visibility}/"
+            f"{self.base_url}/radiopasses/"
+            f"{ISS_NORAD_ID}/{lat}/{lon}/{alt}/{days}/{int(min_elevation)}"
             f"&apiKey={self.api_key}"
         )
 
@@ -43,13 +39,43 @@ class ISSPassAPI:
 
         filtered = []
         for p in passes:
-            if p["maxEl"] >= min_elevation:
-                filtered.append({
-                    "start_time_utc": datetime.fromtimestamp(p["startUTC"], UTC),
-                    "max_time_utc": datetime.fromtimestamp(p["maxUTC"], UTC),
-                    "end_time_utc": datetime.fromtimestamp(p["endUTC"], UTC),
-                    "max_elevation": p["maxEl"],
-                    "duration_seconds": p["duration"]
-                })
+            start_utc = p["startUTC"]
+            end_utc = p["endUTC"]
+            max_utc = p.get("maxUTC", start_utc)
+            max_el = p["maxEl"]
+
+            filtered.append({
+                "start_time_utc": datetime.fromtimestamp(start_utc, UTC),
+                "max_time_utc": datetime.fromtimestamp(max_utc, UTC),
+                "end_time_utc": datetime.fromtimestamp(end_utc, UTC),
+                "max_elevation": max_el,
+                "duration_seconds": end_utc - start_utc
+            })
 
         return filtered
+
+
+if __name__ == "__main__":
+    API_KEY = "REMOVED_API_KEY"
+
+    service = ISSPassAPI(API_KEY)
+
+    candidate_passes = service.get_candidate_passes(
+        days=60,
+        min_elevation=30
+    )
+
+    if not candidate_passes:
+        print("No candidate passes found.")
+    else:
+        for p in candidate_passes:
+            start = p["start_time_utc"].strftime("%Y-%m-%d %H:%M:%S")
+            end = p["end_time_utc"].strftime("%Y-%m-%d %H:%M:%S")
+            elevation = p["max_elevation"]
+            duration = p["duration_seconds"]
+
+            print(
+                f"Pass from {start} to {end} | "
+                f"max elevation: {elevation:.2f} | "
+                f"duration: {duration}s"
+            )
