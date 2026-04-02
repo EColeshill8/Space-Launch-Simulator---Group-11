@@ -88,7 +88,8 @@ def fetch_current_kp():
     response.raise_for_status()
     data = response.json()
     if data:
-        return float(data[-1].get('kp_index', 0))
+        kp = data[-1].get('kp_index')
+        return float(kp) if kp is not None else 0.0
     return None
 
 

@@ -25,7 +25,7 @@ class ISSPassAPI:
         url = (
             f"{self.base_url}/radiopasses/"
             f"{ISS_NORAD_ID}/{lat}/{lon}/{alt}/{days}/{int(min_elevation)}"
-            f"&apiKey={self.api_key}"
+            f"?apiKey={self.api_key}"
         )
 
         response = requests.get(url, timeout=20)
