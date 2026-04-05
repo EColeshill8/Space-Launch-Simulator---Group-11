@@ -37,14 +37,14 @@ def fetch_kp_forecast():
     response.raise_for_status()
     raw = response.json()
 
-    headers = raw[0]
-    rows = raw[1:]
-
+    today = datetime.now(timezone.utc).date()
     daily_kp = defaultdict(list)
-    for row in rows:
-        entry = dict(zip(headers, row))
+    for entry in raw:
         try:
-            dt = datetime.strptime(entry['time_tag'], '%Y-%m-%d %H:%M:%S')
+            time_tag = entry['time_tag'].replace('T', ' ').replace('Z', '').strip()
+            dt = datetime.strptime(time_tag, '%Y-%m-%d %H:%M:%S')
+            if dt.date() < today:          # skip historical observed data
+                continue
             date_str = dt.strftime('%Y-%m-%d')
             kp_value = float(entry['kp'])
             daily_kp[date_str].append(kp_value)
