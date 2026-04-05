@@ -27,6 +27,7 @@ def get_pad_block_windows(days_ahead=60):
 
     # Call api
     response = requests.get(url, params=params)
+    response.raise_for_status()
     data = response.json()
 
     blocked_windows = []

@@ -13,11 +13,8 @@ LAUNCH_OFFSET_MINUTES = 10
 def is_space_weather_go(date_str, weather_results):
     for day in weather_results:
         if day["date"] == date_str:
-            if day["status"] == "NO-GO":
-                return False
-            else:
-                return True   # GO or UNKNOWN = allow
-    return True  # No data = allow
+            return day["status"] == "GO"
+    return False
 
 
 # Pad availability check function

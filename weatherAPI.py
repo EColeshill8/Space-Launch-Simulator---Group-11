@@ -40,7 +40,7 @@ def get_weather_go_days():
         precip = day["precip"]
         visibility = day["visibility"]
         cloud = day["cloudcover"]
-        condition = day["conditions"].lower()
+        condition = (day.get("conditions") or "").lower()
 
         if (
             wind > MAX_WIND or
