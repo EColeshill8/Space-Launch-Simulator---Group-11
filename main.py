@@ -72,7 +72,6 @@ def score_launch(w, space_weather, earth_weather):
 
     score += w["elevation"] * 0.2
 
-    # ✅ FIX: clamp score
     score = max(0, min(100, score))
 
     return round(score, 1)
@@ -138,13 +137,12 @@ def calculate_launch_windows(api_key):
 
         valid.append(entry)
 
-    # ✅ FIX: return everything needed
     return valid, rejected, passes, space_weather, earth_weather, blocked_windows
 
 
 # --- CALENDAR ---
 def print_calendar(valid_windows, rejected, days):
-    print("\n📅 LAUNCH CALENDAR\n")
+    print("\nLAUNCH CALENDAR\n")
 
     today = datetime.utcnow().date()
 
@@ -169,12 +167,12 @@ def print_calendar(valid_windows, rejected, days):
 # --- BEST WINDOW ---
 def print_best_window(valid_windows):
     if not valid_windows:
-        print(Fore.RED + "\n❌ No valid launch windows.")
+        print(Fore.RED + "\nNo valid launch windows.")
         return
 
     best = max(valid_windows, key=lambda x: x["score"])
 
-    print(Fore.GREEN + "\n🚀 BEST LAUNCH WINDOW\n")
+    print(Fore.GREEN + "\nBEST LAUNCH WINDOW\n")
     print(f"Launch Time : {best['launch_time_utc']} UTC")
     print(f"ISS Pass    : {best['iss_pass_time_utc']} UTC")
     print(f"Elevation   : {best['elevation']}°")
@@ -196,13 +194,13 @@ def inspect_day(valid_windows, rejected, all_passes, space_weather, earth_weathe
         if user.lower() == 'q':
             break
 
-        print(f"\n📅 ANALYSIS FOR {user}\n")
+        print(f"\nANALYSIS FOR {user}\n")
 
         found = False
 
         # VALID
         if user in valid_by_date:
-            print(Fore.GREEN + "🚀 VALID OPTIONS\n")
+            print(Fore.GREEN + "VALID OPTIONS\n")
             for w in valid_by_date[user]:
                 print(f"Launch Time : {w['launch_time_utc']} UTC")
                 print(f"ISS Pass    : {w['iss_pass_time_utc']} UTC")
@@ -213,7 +211,7 @@ def inspect_day(valid_windows, rejected, all_passes, space_weather, earth_weathe
             found = True
 
         # REJECTED
-        print(Fore.RED + "\n❌ REJECTED OPTIONS\n")
+        print(Fore.RED + "\nREJECTED OPTIONS\n")
 
         for p in all_passes:
             launch_time = p["start_time_utc"] - timedelta(minutes=LAUNCH_OFFSET_MINUTES)
@@ -236,7 +234,7 @@ def inspect_day(valid_windows, rejected, all_passes, space_weather, earth_weathe
                 reasons.append("Pad busy")
 
             score = 50 - len(reasons) * 15 + p["max_elevation"] * 0.1
-            score = max(0, min(100, score))  # ✅ clamp
+            score = max(0, min(100, score))
 
             print(f"Launch Time : {launch_time} UTC")
             print(f"ISS Pass    : {p['start_time_utc']} UTC")
@@ -251,7 +249,7 @@ def inspect_day(valid_windows, rejected, all_passes, space_weather, earth_weathe
 
 # --- UI ---
 def run_ui():
-    print("=== 🚀 ISS RESUPPLY LAUNCH PLANNER ===\n")
+    print("=== ISS RESUPPLY LAUNCH PLANNER ===\n")
 
     try:
         days = int(input("Enter number of days to analyze (max 60): "))
