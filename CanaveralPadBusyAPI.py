@@ -2,15 +2,13 @@
 # And returns no go dates to launch a resupply mission to the ISS using a 
 # SpaceX Dragon on a Falcon 9 rocket.
 
-# kennedyPad.py
-
 import requests
 from datetime import datetime, timezone, timedelta
 
 PAD_NAME = "Space Launch Complex 40"
 PAD_BUFFER_DAYS = 2
 
-# Return date block the pad is busy!
+# Return date block the pad is busy
 def get_pad_block_windows(days_ahead=60):
     now = datetime.now(timezone.utc)
     end = now + timedelta(days=days_ahead)
