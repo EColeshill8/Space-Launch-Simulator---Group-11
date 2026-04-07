@@ -13,7 +13,7 @@
 		"python.analysis.extraPaths": [
 			"",
 			"/Users/eliascoleshill/.vscode/extensions/joedevivo.vscode-circuitpython-0.2.0-darwin-x64/stubs",
-			"/Users/eliascoleshill/Library/Application Support/Code/User/globalStorage/joedevivo.vscode-circuitpython/bundle/20260328/adafruit-circuitpython-bundle-py-20260328/lib"
+			"/Users/eliascoleshill/Library/Application Support/Code/User/globalStorage/joedevivo.vscode-circuitpython/bundle/20260402/adafruit-circuitpython-bundle-py-20260402/lib"
 		],
 		"circuitpython.board.version": null
 	}
