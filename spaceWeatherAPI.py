@@ -1,7 +1,5 @@
 #!/usr/bin/python
 """
-NOAA Space Weather - Launch Viability Report
-=============================================
 Combines the NOAA 3-day Kp forecast (high confidence) with the 27-day
 outlook (low confidence) to give a rough month-long picture.
 
@@ -29,10 +27,6 @@ OUTLOOK_27D_URL = "https://services.swpc.noaa.gov/text/27-day-outlook.txt"
 
 
 def fetch_kp_forecast():
-    """
-    Fetch the precise 3-day Kp forecast from NOAA.
-    Returns dict of {date_str: max_kp}.
-    """
     response = requests.get(KP_FORECAST_URL, timeout=10)
     response.raise_for_status()
     raw = response.json()
@@ -55,11 +49,6 @@ def fetch_kp_forecast():
 
 
 def fetch_27day_outlook():
-    """
-    Fetch and parse the 27-day outlook text file from NOAA.
-    Returns dict of {date_str: kp_index} where kp_index is the
-    forecast largest daily Kp value (whole number, low confidence).
-    """
     response = requests.get(OUTLOOK_27D_URL, timeout=10)
     response.raise_for_status()
     lines = response.text.splitlines()
@@ -83,7 +72,6 @@ def fetch_27day_outlook():
 
 
 def fetch_current_kp():
-    """Fetch the most recent observed Kp value."""
     response = requests.get(KP_CURRENT_URL, timeout=10)
     response.raise_for_status()
     data = response.json()
@@ -94,13 +82,6 @@ def fetch_current_kp():
 
 
 def evaluate_days(forecast_3day, outlook_27day):
-    """
-    Build a day-by-day launch viability assessment for the planning window.
-    3-day forecast takes priority; 27-day fills in the rest.
-
-    Returns a list of dicts with keys:
-        date, kp_max, confidence, status, reason
-    """
     today = datetime.now(timezone.utc).date()
     results = []
 
@@ -142,7 +123,6 @@ def evaluate_days(forecast_3day, outlook_27day):
 
 
 def print_report(results, current_kp):
-    """Print the plain text launch viability report."""
     now = datetime.now(timezone.utc)
     today = now.date()
 
@@ -182,15 +162,6 @@ def print_report(results, current_kp):
             print(f'  {r["date"]:<13} {r["confidence"]:<7} {r["reason"]}{weekend}')
     else:
         print(f'\n  No NO-GO days forecast in the planning window.')
-
-    print()
-    print('  CONFIDENCE NOTES:')
-    print('  HIGH = 3-day NOAA forecast. Reliable.')
-    print('  LOW  = 27-day solar rotation outlook. Based on the idea that')
-    print('         active solar regions repeat every ~27 days as the Sun')
-    print('         rotates. Treat as a rough guide only, not a firm forecast.')
-    print('  Re-run this script daily to keep the forecast window current.')
-    print('=' * 65)
 
 
 def main():
