@@ -16,7 +16,7 @@ def get_weather_go_days():
 
     MAX_WIND = 30
     MAX_GUST = 40
-    MAX_PRECIP = 0.5
+    MAX_PRECIP = 1.0
     MIN_VIS = 5
     MAX_CLOUD = 90
 

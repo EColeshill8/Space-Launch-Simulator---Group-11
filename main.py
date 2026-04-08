@@ -160,7 +160,7 @@ def print_calendar(valid_windows, rejected, days):
             score = best_per_day[ds]["score"]
             print(Fore.GREEN + f"{ds}  ✔  (Score: {score})")
         else:
-            reason = ", ".join(rejected.get(ds, ["Unknown"]))
+            reason = ", ".join(rejected.get(ds, ["No ISS Passes"]))
             print(Fore.RED + f"{ds}  ✖  ({reason})")
 
 
@@ -194,6 +194,17 @@ def inspect_day(valid_windows, rejected, all_passes, space_weather, earth_weathe
         if user.lower() == 'q':
             break
 
+        # Validate date format
+        try:
+            user_date = datetime.fromisoformat(user).date()
+            user = user_date.isoformat()  # normalize input
+        except ValueError:
+            print(Fore.YELLOW + "Invalid date format. Please use YYYY-MM-DD.")
+            continue
+
+        if user.lower() == 'q':
+            break
+
         print(f"\nANALYSIS FOR {user}\n")
 
         found = False
@@ -213,11 +224,19 @@ def inspect_day(valid_windows, rejected, all_passes, space_weather, earth_weathe
         # REJECTED
         print(Fore.RED + "\nREJECTED OPTIONS\n")
 
+        valid_times = {
+            w["launch_time_utc"] for w in valid_windows
+        }
+
         for p in all_passes:
             launch_time = p["start_time_utc"] - timedelta(minutes=LAUNCH_OFFSET_MINUTES)
             date_str = launch_time.date().isoformat()
 
             if date_str != user:
+                continue
+
+            # Skip anything already marked as valid
+            if launch_time in valid_times:
                 continue
 
             found = True
@@ -240,7 +259,7 @@ def inspect_day(valid_windows, rejected, all_passes, space_weather, earth_weathe
             print(f"ISS Pass    : {p['start_time_utc']} UTC")
             print(f"Elevation   : {p['max_elevation']}°")
             print(f"Score       : {round(score,1)}")
-            print(f"Why Not     : {', '.join(reasons) if reasons else 'Unknown'}")
+            print(f"Why Not     : {', '.join(reasons) if reasons else 'No ISS Passes'}")
             print("-" * 40)
 
         if not found:
