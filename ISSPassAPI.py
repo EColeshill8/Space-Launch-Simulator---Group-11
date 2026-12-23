@@ -1,4 +1,5 @@
 import requests
+import os
 from datetime import datetime, UTC
 
 ISS_NORAD_ID = 25544
@@ -56,7 +57,9 @@ class ISSPassAPI:
 
 """
 if __name__ == "__main__":
-    API_KEY = "REMOVED_API_KEY"
+    API_KEY = os.getenv("N2YO_API_KEY")
+    if not API_KEY:
+        raise ValueError("N2YO_API_KEY was not loaded from the environment")
 
     service = ISSPassAPI(API_KEY)
 
